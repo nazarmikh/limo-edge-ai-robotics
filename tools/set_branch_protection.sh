@@ -1,11 +1,15 @@
 #!/bin/bash
-# Branch protection for main, as code (#1, #3). Needs repo admin rights: gh auth login.
-# Every check listed here must already run on PRs, or PRs wait for it forever.
+# Configure GitHub branch protection for main. Requires repo admin rights (`gh auth login`).
+# Usage: ./tools/set_branch_protection.sh <owner>/<repo>
+# Every check listed here must already run on PRs, or PRs wait for it indefinitely.
 set -euo pipefail
-repo="${1:-DmytroYolkin/Numbat}"
+if [ $# -lt 1 ] || [ -z "${1:-}" ]; then
+  echo "Usage: $0 <owner>/<repo>" >&2
+  exit 2
+fi
+repo="$1"
 checks=(
-  "report-check"                 # .github/workflows/report-check.yml (#1)
-  "ros (colcon build + test)"    # .github/workflows/ci.yml (#3)
+  "ros (colcon build + test)"    # .github/workflows/ci.yml
 )
 json_checks=$(printf '"%s",' "${checks[@]}"); json_checks="[${json_checks%,}]"
 gh api -X PUT "repos/${repo}/branches/main/protection" --input - <<JSON
@@ -20,4 +24,4 @@ gh api -X PUT "repos/${repo}/branches/main/protection" --input - <<JSON
   "required_linear_history": true
 }
 JSON
-echo "main protected: 1 review, checks: ${checks[*]}"
+echo "main protected on ${repo}: 1 review, checks: ${checks[*]}"

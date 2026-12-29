@@ -18,7 +18,7 @@ class RobotError(RuntimeError):
 class RobotLink:
     """JSON GET/POST to the robot pages, plus a background poller that keeps the latest status of each.
 
-    ``urls`` maps service name to base URL, e.g. ``{"nav": "http://10.32.4.57:8888"}``.
+    ``urls`` maps service name to base URL, e.g. ``{"nav": "http://<robot-ip>:8888"}``.
     """
 
     def __init__(self, urls: dict[str, str], timeout_s: float = 3.0):

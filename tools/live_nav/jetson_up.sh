@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# One-command Jetson bring-up for live SLAM + Nav2 + TensorRT FP16 YOLO-seg + AprilTag dashboard.
-# Assumes `numbat-drivers` (ROS_DOMAIN_ID=2) is already running on the Jetson.
+# One-command Jetson bring-up for live SLAM + A* navigation + TensorRT FP16 YOLO-seg + AprilTag dashboard.
+# Assumes `numbat-drivers` (default ROS_DOMAIN_ID=2) is already running on the Jetson.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-MODEL_DIR="${MODEL_DIR:-/home/agilex/numbat_models}"
-ONNX_NAME="yolo26n-seg-opt_480x640_std.onnx"
+ROBOT_HOME="${ROBOT_HOME:-/home/agilex}"
+MODEL_DIR="${MODEL_DIR:-$ROBOT_HOME/numbat_models}"
+ONNX_NAME="${ONNX_NAME:-yolo26n-seg-opt_480x640_std.onnx}"
 ONNX_PATH="$MODEL_DIR/$ONNX_NAME"
-ENGINE_PATH="$MODEL_DIR/yolo26n-seg-opt_480x640_fp16.engine"
-ONNX_URL="https://github.com/DmytroYolkin/Numbat/releases/download/yolo26n-seg-v1/$ONNX_NAME"
-LOG_DIR="/home/agilex/friday-logs/live-dash"
-TRT_PORT=8895
+ENGINE_PATH="${ENGINE_PATH:-$MODEL_DIR/yolo26n-seg-opt_480x640_fp16.engine}"
+ONNX_URL="${ONNX_URL:-https://github.com/DmytroYolkin/Numbat/releases/download/yolo26n-seg-v1/$ONNX_NAME}"
+LOG_DIR="${LOG_DIR:-$ROBOT_HOME/friday-logs/live-dash}"
+ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-2}"
+CONTAINER_IMAGE="${CONTAINER_IMAGE:-limo-lab:jazzy-cam}"
+TRT_PORT="${TRT_PORT:-8895}"
 
 # Hardware wall-normal calibration (16 Dec). Never change the orientation
 # of incoming scans underneath a frozen map. Legacy snapshots used 0°.
@@ -67,14 +70,14 @@ else
   OBJ_CMD="ros2 launch numbat_target_memory objects_on_map.launch.py backend:=onnx weights:=$ONNX_PATH rviz:=false > \$LOG/objects.log 2>&1 &"
 fi
 
-# IMPORTANT: set ONLY ROS_DOMAIN_ID=2 (do NOT set RMW_IMPLEMENTATION=rmw_cyclonedds_cpp)
+# IMPORTANT: set ONLY ROS_DOMAIN_ID (do NOT force RMW_IMPLEMENTATION=rmw_cyclonedds_cpp on the default live image)
 docker run -d --name numbat-nav-live --network host \
-  -e NUMBAT_RESUME_DIR -e NUMBAT_SCAN_YAW_DEG -e ROS_DOMAIN_ID=2 -e ROS_LOG_DIR=/home/agilex/friday-logs/ros \
-  -v /home/agilex:/home/agilex \
-  limo-lab:jazzy-cam bash -lc "
+  -e NUMBAT_RESUME_DIR -e NUMBAT_SCAN_YAW_DEG -e ROS_DOMAIN_ID="$ROS_DOMAIN_ID" -e ROS_LOG_DIR="$ROBOT_HOME/friday-logs/ros" \
+  -v "$ROBOT_HOME:$ROBOT_HOME" \
+  "$CONTAINER_IMAGE" bash -lc "
     source /opt/ros/jazzy/setup.bash
-    source /home/agilex/numbat_build/nav/install/setup.bash
-    export PYTHONPATH=/home/agilex/numbat_build/pydeps:/home/agilex/Numbat/config:\${PYTHONPATH:-}
+    source $ROBOT_HOME/numbat_build/nav/install/setup.bash
+    export PYTHONPATH=$ROBOT_HOME/numbat_build/pydeps:$REPO_ROOT/config:\${PYTHONPATH:-}
     cd '$REPO_ROOT'
     LOG='$LOG_DIR'
     python3 -u tools/live_nav/imu_odom_relay.py > \$LOG/imu_odom.log 2>&1 &
