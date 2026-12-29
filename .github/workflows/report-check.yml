@@ -1,9 +1,10 @@
 name: report-check
 
-# Fails a PR when an issue it closes has no reports/<N>-*.md (DEC-006, DEC-007).
+# Legacy workflow retained for manual checks against original issue-report conventions
+# (tools/report_check.py). Switched to workflow_dispatch so standard portfolio PRs are
+# not gated on historical university issue numbers.
 on:
-  pull_request:
-    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
 
 permissions:
   contents: read

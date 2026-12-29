@@ -22,13 +22,26 @@ log/
 # Large artefacts: keep out of git, link them from reports instead
 *.db3
 *.mcap
+*.bag
 *.pt
 *.pth
 *.onnx
 *.engine
+*.trt
+*.plan
 *.safetensors
+*.ckpt
+*.bin
+*.parquet
+*.tar.gz
+*.zip
 datasets/
 outputs/
+runs/
+wandb/
+.hf/
+.venv-*/
+.ipynb_checkpoints/
 
 # Editors / OS
 .vscode/
@@ -36,9 +49,19 @@ outputs/
 *.swp
 .DS_Store
 Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+
+# Logs (keep checked-in test fixtures and report evidence logs)
+*.log
+!bench/tests/fixtures/*.log
+!reports/assets/**/*.log
 
 # Secrets
 .env
+.env.*
+!.env.example
 *.pem
 *.key
 

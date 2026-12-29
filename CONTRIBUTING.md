@@ -1,36 +1,47 @@
-# Contributing to Numbat
+# Contributing
 
-## Workflow
+Thank you for your interest in contributing to this project.
 
-1. **Pick an issue** whose blockers are merged. Assign yourself.
-2. **Branch** from `main`, named `<N>-<slug>`, e.g. `5-config-schema`.
-3. **Work** inside the issue's scope. Bugs or extra work found on the way → open a new issue (`type/bug` for bugs), link it, and keep it out of this PR.
-4. **Report**: copy [`reports/TEMPLATE.md`](reports/TEMPLATE.md) to `reports/<N>-<slug>.md` and fill it in: result vs acceptance, every trial with numbers and units (failed and abandoned ones too), errors and fixes, decisions with alternatives, adjustments with affected IDs, evidence, a 2–5 sentence summary, follow-ups. Images go to `reports/assets/<N>/`. Long issues add an interim section after each trial batch.
-5. **Pull request** from the template: `Closes #N` for exactly one issue, report path, checklist. An **interim report** PR (trial batch of a long issue) says `Part of #N` instead, so the issue stays open.
-6. **CI** must pass. `report-check` fails the PR when the closed (or `Part of`) issue has no `reports/<N>-*.md`.
-7. **Review** (optional): no approval is required. Ask a teammate when you want a second pair of eyes; merge once CI is green.
-8. **Squash merge**, then delete the branch.
+## Development Workflow
 
-**No report in `/reports` = not done** (DEC-006, DEC-007).
+1. Create a feature branch from `main` (for example, `feat/arm-settling` or `fix/lidar-calibration`).
+2. Keep changes focused and well-scoped. Avoid mixing unrelated refactors with bug fixes or new experiments.
+3. Update the relevant configuration in `config/` rather than hardcoding object, box, arena, or model parameters in nodes.
+4. Run the verification checks relevant to your change before opening a pull request.
+5. Open a pull request summarizing the problem, approach, and verification results (clearly noting anything that could not be tested without physical hardware).
 
-## Design changes
+Use Conventional Commit prefixes where helpful (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`).
 
-An approved change of a parameter, model, threshold or architecture is never only in code:
+## Verification
 
-- Update the data in `config/` or the spec in `context/` (version bump + changelog line).
-- Add one `DEC-xxx` line to the decision log in `context/04-decisions-and-reporting.md` with the affected IDs.
-- Object, box and model data live only in `config/` (DEC-010): a spec change never needs a code change.
+```bash
+# Validate YAML configs against schema
+python -m numbat_config
 
-## Lab rules (robot)
+# Python packages (CPU-only)
+pytest config/tests bench/tests laptop/tests perception/tests perception/detection_eval/tests vla/policy/tests tools/tests -p no:cacheprovider
 
-- **No `sudo`** on the robot.
-- Work only in **your own group folder**.
-- Code lives in **`/group/ws/src`** (clone this repo there) and is built with `colcon build --symlink-install`.
-- ML libraries (VLA, PyTorch) stay out of the ROS workspace: they run in their own pinned environment and reach ROS through the adapter.
-- The robot's **power switch is the emergency stop**; one team member stays next to it during every run.
+# Full ROS 2 Jazzy build & tests (Docker)
+docker compose build dev
+docker compose run --rm dev colcon build
+docker compose run --rm dev bash -c "colcon test && colcon test-result --verbose"
+docker compose run --rm pytest
+```
 
-## Conventions
+For VLA training and export tests, use the isolated `uv` environment described in [`vla/env/README.md`](vla/env/README.md).
 
-- Issue titles: `[area] Imperative summary`. Labels: `area/*`, `type/*`, `prio/P0–P2`, `needs-robot` / `no-robot`, `needs-gpu`.
-- Commit messages: imperative mood, first line ≤ 72 characters, reference the issue (`#N`) in the body.
-- Large files (rosbags, weights, datasets) are not committed: store them outside git and link them from the report.
+## Architectural Invariants
+
+- **Single source of truth:** Object classes, arena dimensions, robot limits, and model definitions live in `config/*.yaml` and are validated by `numbat_config`.
+- **ML isolation from ROS 2:** Keep PyTorch, LeRobot, Transformers, and PEFT out of `ros2_ws/`. Every top-level folder outside `ros2_ws/` carries a `COLCON_IGNORE` file (checked by `tools/ci/check_colcon_layout.sh`). ML policies connect to ROS 2 through `vla/policy/` and `numbat_vla_adapter`.
+- **No large binaries or secrets in Git:** Never commit rosbags, raw recordings, `.zip` datasets, model weights (`*.pt`, `*.onnx`, `*.engine`, `*.safetensors`), `.env` files, API tokens, or unblurred photos of people.
+- **Historical specs & reports:** `context/` and `reports/` preserve the original engineering specifications, decision records (`DEC-001`–`DEC-021`), and experimental logs for traceability.
+
+## Hardware Safety Checklist
+
+When running on physical hardware (AgileX LIMO Pro + myCobot 280 M5):
+
+- Do **not** use `sudo` inside the robot workspace/container environment.
+- Verify the active `ROS_DOMAIN_ID` and RMW match the target robot before launching nodes.
+- Keep one operator next to the physical power switch (hardware E-STOP) during every live run.
+- Keep software safety guards enabled: `numbat_chunk_guard` (image-age, obsolete-chunk, and joint-limit checks), `SAF-03` heartbeat, and `arm_driver` workspace/speed clamping.
