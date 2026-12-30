@@ -1,20 +1,41 @@
-# LIMO Edge-AI Mobile Manipulation (`limo-edge-ai-robotics`)
+# LIMO — Edge-AI Mobile Manipulation
 
-Voice-supervised **mobile manipulation system** running on an **AgileX LIMO Pro** with an **Elephant Robotics myCobot 280 M5** 6-DOF arm and an **NVIDIA Jetson Orin Nano 8 GB**. The robot maps a 3 × 3 m arena, detects floor objects with TensorRT FP16 YOLO-seg, executes on-device **ACT / SmolVLA** TensorRT grasping policies, and drops items into designated sorting boxes under a Mission Control web interface with hardware and software safety guards.
+Edge-AI mobile manipulation system on an **AgileX LIMO Pro**, an **Elephant Robotics myCobot 280 M5** 6-DOF arm, and an **NVIDIA Jetson Orin Nano 8 GB** (`15 W` mode). Built over a two-week sprint by a three-person team (*Numbat*, Fall 2026) with all 110 original commits and authorship preserved.
 
-> **Portfolio Context:** Originally developed as a 3-person Edge-AI & Robotics team project (*Numbat*, Fall 2026) by **Nazar Mikhin**, **Dmytro Yolkin**, and **Maksym Chekhun**. All 110 original commits, authors, and engineering reports are preserved intact in this repository's Git history. See [Individual Contributions & Acknowledgments](#individual-contributions--acknowledgments) for exact ownership.
+- **Hardware-verified:** on-device TensorRT 8.5 grasping (`ACT-v2` / `SmolVLA-v2`), TensorRT FP16 `yolo26n-seg` (`~42 Hz`), `20 Hz` guarded `myCobot 280 M5` arm control, settling-aware Cartesian release (`3/3` live), offline voice STT/TTS + rule parser, and software/hardware safety interlocks.
+- **Operator-supervised:** Mission Control web UI (`:8765`), supervised 360° LiDAR SLAM mapping, and short A* waypoint navigation.
+- **Simulation-only / experimental:** AprilTag box docking (`8.7–9.0 cm` in simulation; physical confirmation pending), full ROS 2 `numbat_coordinator` loop (mock/CI only), simulation-trained SmolVLA (`0/38` sim / `0/40` real transfer), and offline compression/pruning suites. A fully autonomous end-to-end sorting mission has **not** yet been validated on physical hardware.
+
+## Project Highlights
+
+| Metric | Result |
+|---|---|
+| **Sprint & Team** | **2-week implementation sprint**, 3-person engineering team |
+| **Evaluation Scale** | **320 physical pick trials** (8 model variants × 40 trials) on Jetson Orin Nano 8 GB |
+| **Best Controlled Grasp Rate** | **82.5%** (`33/40`, Wilson 95% CI `[68.1%, 91.3%]`) with `act-v2-baseline` *(fixed-zone, single-object)* |
+| **Policy & Perception Latency** | **61 ms** median ACT e2e (`16.4 Hz`) · **22.5–23.5 ms** (`~42 Hz`) TensorRT FP16 `yolo26n-seg` |
+| **Concurrent Memory Headroom** | **1.35 GB free RAM** with `act-v2-baseline`, navigation, and perception active concurrently |
+
+**My Contributions (Nazar Mikhin):**
+- **ROS 2 arm control:** guarded `20 Hz` `myCobot 280 M5` driver (`numbat_arm_driver`), hardware checks, and settling-aware release fix (`3/3` live).
+- **Edge-AI optimization & evaluation:** `vla/optimize/` suite (INT8 PTQ, FFN sensitivity/pruning, teacher-student KD, knob sweeps), Jetson 8 GB memory budget, and 320-trial reports.
+- **Perception & voice UX:** ROS 2 `numbat_yolo_seg` node, RGB-D capture/labeling pipeline, YAML voice command parser, offline Piper TTS, and web metrics dashboard.
+
+*(Full team ownership for **Nazar Mikhin**, **Dmytro Yolkin**, and **Maksym Chekhun**: [Individual Contributions & Acknowledgments](#individual-contributions--acknowledgments).)*
 
 ---
 
 ## Demonstration Video
 
-[![Watch Edge-AI Mobile Manipulation Demo (1:15, 1080p)](docs/assets/demo-thumbnail.png)](docs/assets/edge-ai-mobile-manipulation-demo.mp4)
+[![Watch LIMO — Edge-AI Mobile Manipulation Demo (1:15, 1080p)](docs/assets/demo-thumbnail.png)](docs/assets/demo.mp4)
 
-▶ **[Watch / Download Full Demo Video (1:15 · 1080p · Narrated MP4, 13.2 MB)](docs/assets/edge-ai-mobile-manipulation-demo.mp4)** — Covers Jetson Orin Nano 8 GB deployment, LiDAR SLAM + AMCL, TensorRT FP16 YOLO26n-seg (42 FPS), A* object approach, wrist-camera ACT grasp, and 320-trial physical evaluation.
+▶ **[Watch / Download Full Demo Video (1:15 · 1080p · Narrated MP4, 13.2 MB)](docs/assets/demo.mp4)** — Covers Jetson Orin Nano 8 GB deployment, LiDAR SLAM + AMCL, TensorRT FP16 YOLO26n-seg (`42 FPS`), A* object approach, wrist-camera ACT grasp, and 320-trial physical evaluation.
 
-### Quick Preview (Autonomous Approach & Physical Grasp)
+### Quick Preview
 
-![Autonomous approach and real-time physical grasp preview](docs/assets/demo-preview.gif)
+![Separate hardware demonstrations: autonomous object approach and real-time physical ACT grasp](docs/assets/demo-preview.gif)
+
+*Note: The autonomous object approach and the real-time physical grasp shown above are **separate hardware demonstrations**, not a single continuous end-to-end run.*
 
 ---
 
