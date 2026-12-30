@@ -8,19 +8,13 @@ Voice-supervised **mobile manipulation system** running on an **AgileX LIMO Pro*
 
 ## Demonstration Video
 
-> **Placeholder — Ready for Video & GIF Insertion**
->
-> Replace the placeholder below once the demo recording is exported:
->
-> - **Full Video (YouTube / Vimeo link):** `[Watch the full end-to-end demo](https://your-video-link-here)`
-> - **Clickable Thumbnail:**
->   ```markdown
->   [![LIMO Edge-AI Robotics Demo](docs/assets/demo-thumbnail.png)](https://your-video-link-here)
->   ```
-> - **Demo GIF Preview:**
->   ```markdown
->   ![End-to-end voice to pick and release demo](docs/assets/demo-preview.gif)
->   ```
+[![Watch Edge-AI Mobile Manipulation Demo (1:15, 1080p)](docs/assets/demo-thumbnail.png)](docs/assets/edge-ai-mobile-manipulation-demo.mp4)
+
+▶ **[Watch / Download Full Demo Video (1:15 · 1080p · Narrated MP4, 13.2 MB)](docs/assets/edge-ai-mobile-manipulation-demo.mp4)** — Covers Jetson Orin Nano 8 GB deployment, LiDAR SLAM + AMCL, TensorRT FP16 YOLO26n-seg (42 FPS), A* object approach, wrist-camera ACT grasp, and 320-trial physical evaluation.
+
+### Quick Preview (Autonomous Approach & Physical Grasp)
+
+![Autonomous approach and real-time physical grasp preview](docs/assets/demo-preview.gif)
 
 ---
 

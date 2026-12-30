@@ -7,6 +7,7 @@
 - [`deployment.md`](deployment.md): Local Docker, hardware-free rehearsal, live-nav E2E simulation, isolated `uv` VLA env, and on-Jetson deployment steps.
 - [`design-decisions.md`](design-decisions.md): Key engineering ADRs and trade-offs (ACT vs. SmolVLA, TensorRT 8.5 hybrid precision, kinesthetic recording, pruning/KD analysis, release settling fix).
 - [`benchmarks.md`](benchmarks.md): Verified pick accuracy, latency (`p50`/`p95`/`p99`), RAM, estimated energy efficiency, perception, arm, speech, and navigation benchmarks.
+- [`assets/edge-ai-mobile-manipulation-demo.mp4`](assets/edge-ai-mobile-manipulation-demo.mp4): Main narrated portfolio demo video (`1:15`, `1080p @ 30 fps`, `13.2 MB`).
 
 ## System Reports & History
 
