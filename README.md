@@ -27,9 +27,9 @@ Edge-AI mobile manipulation system on an **AgileX LIMO Pro**, an **Elephant Robo
 
 ## Demonstration Video
 
-[![Watch LIMO — Edge-AI Mobile Manipulation Demo (1:15, 1080p)](docs/assets/demo-thumbnail.png)](docs/assets/demo.mp4)
+https://github.com/user-attachments/assets/aa57dc2e-6003-410a-901f-de970a6b7fa0
 
-▶ **[Watch / Download Full Demo Video (1:15 · 1080p · Narrated MP4, 13.2 MB)](docs/assets/demo.mp4)** — Covers Jetson Orin Nano 8 GB deployment, LiDAR SLAM + AMCL, TensorRT FP16 YOLO26n-seg (`42 FPS`), A* object approach, wrist-camera ACT grasp, and 320-trial physical evaluation.
+▶ **[Download Full 1080p Original (1:15 · Narrated MP4, 13.2 MB)](docs/assets/demo.mp4)** — Covers Jetson Orin Nano 8 GB deployment, LiDAR SLAM + AMCL, TensorRT FP16 YOLO26n-seg (`42 FPS`), A* object approach, wrist-camera ACT grasp, and 320-trial physical evaluation.
 
 ### Quick Preview
 
